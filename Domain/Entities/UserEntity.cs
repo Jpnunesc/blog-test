@@ -1,8 +1,12 @@
-﻿using Domain.Enums;
+using Domain.Core;
+using Domain.Enums;
+using Domain.Extensions;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace Domain.Entities;
 
-public class UserEntity
+public class UserEntity : AggregateRoot
 {
     public Guid Id { get; private set; }
     public string Username { get; private set; }
@@ -10,3 +14,4 @@ public class UserEntity
     public RoleEnum Role { get; private set; }
     public ICollection<PostEntity> Posts { get; private set; }
 }
+

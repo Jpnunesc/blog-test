@@ -1,196 +1,97 @@
-# 📝 SimpleBlog
+# Blog
 
-Sistema de blog simples desenvolvido em **.NET 9**, que permite aos usuários registrar, autenticar, criar, editar e visualizar postagens de blog. A aplicação segue os princípios **SOLID**, utiliza o padrão **CQRS com MediatR**, **FluentValidation** para validação, **Entity Framework Core** com **Unit of Work** para persistência e **WebSockets** para notificações em tempo real. 
-
----
-
-## 🎯 Objetivo
-
-O objetivo do projeto é demonstrar boas práticas de desenvolvimento backend com .NET moderno, organizando a aplicação de forma modular e escalável, usando as principais tecnologias do ecossistema .NET.
+Aplicação de blog desenvolvida em **.NET 9** que permite registrar usuários, autenticar e gerir postagens de forma simples. O projeto segue o padrão **CQRS**, utiliza **Entity Framework Core** e envia notificações em tempo real via **SignalR**.
 
 ---
 
-## ⚙️ Tecnologias Utilizadas
+## Estrutura do Projeto
 
-- [.NET 9](https://dotnet.microsoft.com/)
-- [Entity Framework Core](https://learn.microsoft.com/en-us/ef/core/)
-- [MediatR](https://github.com/jbogard/MediatR)
-- [FluentValidation](https://docs.fluentvalidation.net/)
-- [Swashbuckle (Swagger)](https://github.com/domaindrivendev/Swashbuckle.AspNetCore)
-- WebSockets (SignalR ou implementação personalizada)
-- JWT para autenticação
-- Unit of Work + Repositório
-
----
-
-## ✅ Regras da Aplicação
-
-### 📌 Autenticação
-- Registro de usuários com login e senha.
-- Autenticação via JWT Token.
-- Endpoint para refresh token.
-
-### 📌 Gerenciamento de Usuários
-- Listagem de usuários por ID.
-- Listagem das postagens criadas por um usuário específico.
-
-### 📌 Postagens
-- Usuários autenticados podem:
-  - Criar postagens.
-  - Atualizar suas próprias postagens.
-  - Excluir postagens.
-- Qualquer visitante pode visualizar postagens.
-
-### 📌 Notificações em Tempo Real
-- A cada nova postagem criada, uma notificação é enviada via WebSocket para todos os clientes conectados.
-
-### 📌 Padrões Aplicados
-- Princípios **SOLID**
-- Padrão de projeto **CQRS**
-- Responsabilidade única para comandos, queries, validações e serviços
-- Padrão **Repository + Unit of Work**
-- Separação clara entre camadas: `Domain`, `Application`, `Infrastructure`, `WebApi`
-
----
-
-## 🏗️ Estrutura da Solução
-
-### Arquiteture Tree
-
+```text
 SimpleBlog/
-│
-├── Domain/
-│   ├── Entities/
-│   │   ├── UserEntity.cs
-│   │   └── PostEntity.cs
-│   └── Enums/
-│       └── RoleEnum.cs
-│
 ├── Abstractions/
-│   ├── Interfaces/
-│   │   └── Repositories/
-│   │       ├── IUserRepository.cs
-│   │       ├── IBaseEFRepository.cs
-│   │       ├── IUnitOfWork.cs
-│   │       └── IPostRepository.cs
-│   └── InputOutput/
-│       ├── Auth/
-│       │   ├── LoginUserInput.cs
-│       │   └── LoginUserOutput.cs
-│       ├── User/
-│       │   ├── RegisterUserInput.cs
-│       │   └── RegisterUserOutput.cs
-│       ├── Post/
-│       │   ├── CreatePostInput.cs
-│       │   ├── CreatePostOutput.cs
-│       │   ├── UpdatePostInput.cs
-│       │   ├── UpdatePostOutput.cs
-│       │   ├── DeletePostInput.cs
-│       │   └── PostResponse.cs
-│       └── Notification/
-│           ├── SendNotificationInput.cs
-│           └── NotificationResponse.cs
-│
+│   ├── InputOutput/
+│   └── Interfaces/
 ├── Application/
-│   ├── Resources/
-│   │   ├── AuthResource.resx
-│   │   ├── UserResource.resx
-│   │   ├── PostResource.resx
-│   │   └── NotificationResource.resx
-│   └── Features/
-│       ├── Auth/
-│       │   ├── Commands/
-│       │   │   ├── Authenticate/
-│       │   │   │   ├── AuthenticateCommand.cs
-│       │   │   │   ├── AuthenticateCommandHandler.cs
-│       │   │   │   └── AuthenticateValidation.cs
-│       │   │   └── RefreshToken/
-│       │   │       ├── RefreshTokenCommand.cs
-│       │   │       ├── RefreshTokenCommandHandler.cs
-│       │   │       └── RefreshTokenValidation.cs
-│       │   └── Interfaces/
-│       │       └── IAuthService.cs
-│       ├── User/
-│       │   ├── Commands/
-│       │   │   ├── Register/
-│       │   │   │   ├── RegisterCommand.cs
-│       │   │   │   ├── RegisterCommandHandler.cs
-│       │   │   │   └── RegisterValidation.cs
-│       │   │   └── Login/
-│       │   │       ├── LoginCommand.cs
-│       │   │       ├── LoginCommandHandler.cs
-│       │   │       └── LoginValidation.cs
-│       │   └── Queries/
-│       │       ├── GetUserById/
-│       │       │   ├── GetUserByIdQuery.cs
-│       │       │   ├── GetUserByIdQueryHandler.cs
-│       │       │   └── GetUserByIdValidation.cs
-│       │       └── GetPostsByUserId/
-│       │           ├── GetPostsByUserIdQuery.cs
-│       │           ├── GetPostsByUserIdQueryHandler.cs
-│       │           └── GetPostsByUserIdValidation.cs
-│       ├── Post/
-│       │   ├── Commands/
-│       │   │   ├── Create/
-│       │   │   │   ├── CreatePostCommand.cs
-│       │   │   │   ├── CreatePostCommandHandler.cs
-│       │   │   │   └── CreatePostValidation.cs
-│       │   │   ├── Update/
-│       │   │   │   ├── UpdatePostCommand.cs
-│       │   │   │   ├── UpdatePostCommandHandler.cs
-│       │   │   │   └── UpdatePostValidation.cs
-│       │   │   └── Delete/
-│       │   │       ├── DeletePostCommand.cs
-│       │   │       ├── DeletePostCommandHandler.cs
-│       │   │       └── DeletePostValidation.cs
-│       │   └── Queries/
-│       │       ├── GetPostById/
-│       │       │   ├── GetPostByIdQuery.cs
-│       │       │   ├── GetPostByIdQueryHandler.cs
-│       │       │   └── GetPostByIdValidation.cs
-│       │       └── GetAllPosts/
-│       │           ├── GetAllPostsQuery.cs
-│       │           ├── GetAllPostsQueryHandler.cs
-│       │           └── GetAllPostsValidation.cs
-│       └── Notification/
-│           ├── Commands/
-│           │   └── Send/
-│           │       ├── SendNotificationCommand.cs
-│           │       ├── SendNotificationCommandHandler.cs
-│           │       └── SendNotificationValidation.cs
-│           └── Queries/
-│               └── GetAllNotifications/
-│                   ├── GetAllNotificationsQuery.cs
-│                   ├── GetAllNotificationsQueryHandler.cs
-│                   └── GetAllNotificationsValidation.cs
-│
+│   ├── AutoMapper/
+│   ├── Features/
+│   │   ├── Auth/
+│   │   └── Posts/
+│   ├── Services/
+│   └── Uteis/
+├── Domain/
+│   ├── Constants/
+│   ├── Entities/
+│   ├── Enums/
+│   └── Extensions/
 ├── Infrastructure/
-│   ├── Data/
-│   │   ├── BlogDbContext.cs // Entity Framework DbContext with IUnitOfWork
-│   │   └── Configurations/
-│   │       ├── UserConfiguration.cs
-│   │       └── PostConfiguration.cs
-│   └── Repositories/
-│       ├── UserRepository.cs
-│       ├── BaseEFRepository.cs
-│       └── PostRepository.cs
-│
+│   ├── Repositories/
+│   ├── Migrations/
+│   └── BlogDbContext.cs
 ├── Api/
-    ├── Controllers/
-    │   ├── AuthController.cs
-    │   ├── UserController.cs
-    │   └── PostController.cs
-    ├── Hubs/
-    │   └── NotificationHub.cs
-    ├── Program.cs
-    │ 
-	└── Extensions/
-		├── Exceptions/
-		│   ├── AppException.cs
-		│   └── ValidationException.cs
-		├── Results/
-		│   ├── IResult.cs
-		│   └── Result.cs
-		└── Utils/
-			├── PasswordHasher.cs
-			└── JwtTokenGenerator.cs
+│   └── Controllers/ e Program.cs
+└── Test/
+    └── Features/
+        ├── Auth/
+        └── Posts/
+```
+
+---
+
+## Desafio Técnico
+
+### 1. Orientação a Objetos
+
+**Herança múltipla**: C# não permite herança de múltiplas classes. Para compor comportamentos, utiliza-se a implementação de várias interfaces. Exemplo: os *command handlers* herdam de `IRequestHandler`, mas recebem outras funcionalidades através de interfaces injetadas (como `IPostRepository` e `IAuthService`).
+
+**Polimorfismo**: é a capacidade de tratar diferentes implementações através de uma mesma interface. No projeto, `IPostRepository` é usado pelos handlers enquanto a implementação concreta `PostRepository` é definida na camada de infraestrutura, permitindo substituição e testes com `Moq`.
+
+### 2. SOLID
+
+**Responsabilidade Única (SRP)**: cada handler possui um único objetivo. Por exemplo, `DeletePostCommandHandler` cuida exclusivamente da remoção de postagens.
+
+**Inversão de Dependência (DIP)**: os handlers dependem de abstrações, não de implementações concretas. `CreatePostCommandHandlerr` recebe interfaces como `IPostRepository` e `IAuthService`, facilitando substituição e testes.
+
+### 3. Entity Framework (EF)
+
+O EF mapeia entidades para tabelas do banco através do `BlogDbContext` e das configurações em `Infrastructure/Repositories`. Consultas podem ser otimizadas com métodos como `AsNoTracking`, utilizado em `PostRepository.GetAllAsync` para evitar o *tracking* desnecessário de entidades.
+
+### 4. WebSockets
+
+WebSockets permitem comunicação persistente entre cliente e servidor. No projeto, `CreatePostCommandHandlerr` usa `IHubContext<SignalRHubService>` para avisar todos os clientes quando uma nova postagem é criada, diferindo das requisições HTTP tradicionais que são desconectadas após a resposta. Considerações de segurança incluem autenticação dos usuários conectados e validação das mensagens enviadas.
+
+### 5. Arquitetura
+
+Arquiteturas **monolíticas** concentram toda a aplicação em um único deploy; **microsserviços** fragmentam em serviços independentes. Este projeto adota a arquitetura monolítica organizada por camadas, adequada para escopo reduzido e simplicidade de manutenção. Para aplicações altamente escaláveis e distribuídas, microsserviços oferecem melhor isolamento e escalabilidade independente.
+
+---
+
+## Testes
+
+O projeto inclui testes unitários para os principais handlers (`Login`, `Register`, `Create`, `Delete`, `Update` e `GetAll`).
+
+---
+
+## Como Executar
+
+```bash
+dotnet test
+```
+---
+
+## Executando a Aplicação
+
+- Criando o banco de dados (SQL Server via EF Core). Execute os comandos abaixo para aplicar as migrations e criar o banco:
+```bash
+dotnet ef migrations add init --project Infrastructure --startup-project Api
+dotnet ef database update --project Infrastructure --startup-project Api
+```
+- Executando localmente
+```bash
+dotnet run
+```
+
+-  Executando com Docker
+```bash
+docker-compose up -d
+```
+---

@@ -1,6 +1,0 @@
-@datum.blog_HostAddress = http://localhost:5131
-
-GET {{datum.blog_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###

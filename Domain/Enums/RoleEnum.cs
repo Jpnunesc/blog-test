@@ -2,8 +2,7 @@
 
 public enum RoleEnum
 {
-    Reader = 0,
-    Writer = 1,
+    Customer = 0,
     Admin = 2 
 }
 
