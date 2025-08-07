@@ -70,7 +70,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddSignalR();
 
 var app = builder.Build();
-
+app.UseCors(DefaultConstants.MyAllowSpecificOrigins);
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseAuthentication();
@@ -83,7 +83,7 @@ app.UseEndpoints(endpoints =>
 {
     if (endpoints is not null)
     {
-        endpoints.MapHub<SignalRHubService>("/api/ws");
+        endpoints.MapHub<SignalRHubService>("/api/ws").AllowAnonymous();
     }
 });
 

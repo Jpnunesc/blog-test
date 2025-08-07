@@ -29,13 +29,16 @@ public class CreatePostCommandHandlerr(IPostRepository postRepository,
     {
         var userId = _authService.GetUserId();
         await _validator.ValidateAndThrowAsync(request, cancellationToken: cancellationToken);
-
         var postEntity = _mapper.Map<PostEntity>(request.Input);
         postEntity.AddAuthorId(Guid.Parse(userId));
         await _postRepository.AddAsync(postEntity, cancellationToken);
         await _postRepository.UnitOfWork.Commit();
 
-        await _hubContext.Clients.All.SendAsync(DefaultConstants.WsKey, postEntity, cancellationToken: cancellationToken);
+        await _hubContext.Clients.All.SendAsync(DefaultConstants.WsKey, new 
+        { 
+            UserName = _authService.GetUserName(), 
+            postEntity.Title 
+        }, cancellationToken: cancellationToken);
 
         var postOutput = _mapper.Map<PostOutput>(postEntity);
         return _resultOutput.OperationOutputSuccess(postOutput, PostResource.SuccessMessage);

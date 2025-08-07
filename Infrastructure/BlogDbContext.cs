@@ -3,7 +3,6 @@ using Domain.Constants;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Options;
 
 namespace Infrastructure;
 
@@ -11,8 +10,8 @@ public class BlogDbContext(DbContextOptions<BlogDbContext> options, IConfigurati
 {
     private readonly IConfiguration _configuration = configuration;
 
-    public DbSet<UserEntity> Users => Set<UserEntity>();
-    public DbSet<PostEntity> Posts => Set<PostEntity>();
+    public DbSet<UserEntity> Users { get; set; }
+    public DbSet<PostEntity> Posts { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

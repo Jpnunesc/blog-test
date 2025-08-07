@@ -1,8 +1,5 @@
 using Domain.Core;
 using Domain.Enums;
-using Domain.Extensions;
-using System.Security.Cryptography;
-using System.Text;
 
 namespace Domain.Entities;
 
